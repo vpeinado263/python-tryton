@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Historia Clínica orientada a problemas sobre GNU Health</title>
+<meta name="description" content="En GNU Health la información clínica de un paciente está repartida en muchos módulos: consultas, diagnósticos, recetas, estudios, vacunas. Para entender un caso, el profesional recorre varias pantallas. Se desarrolló, sin tocar el código oficial, una Historia Clínica orientada a problemas: se busca al paciente por DNI o número de historia clínica y se ve todo en una sola ficha, con los problemas relevantes marcados y una alerta de alergia crítica. Está instalada en el servidor de la institución, con pacientes de prueba.">
+<meta name="author" content="Victor Peinado">
+<meta name="robots" content="index, follow">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+
+<header class="cabecera" id="inicio">
+  <div class="contenedor">
+    <p class="eyebrow">Historia Clínica · GNU Health</p>
+    <h1>Historia Clínica orientada a problemas sobre GNU Health</h1>
+    <p class="subtitulo">Proyecto del Nivel 2 - Equipo 3 - Hospital Universitario</p>
+    <p class="autoria">Autoría: Victor Peinado</p>
+    <div class="acciones">
+      <a class="boton boton-primario" href="pdf/historia-clinica-gnu-health.pdf">Leer el informe completo (PDF)</a>
+      <a class="boton boton-secundario" href="https://github.com/vpeinado263/python-tryton">Ver el repositorio</a>
+    </div>
+    <p class="aviso-cabecera">Todos los pacientes y datos que se muestran son ficticios.</p>
+  </div>
+</header>
+
+<nav class="indice" aria-label="Secciones del proyecto">
+  <div class="contenedor">
+    <a href="#resumen">Resumen</a>
+    <a href="#problema">Problema y mejora</a>
+    <a href="#diagramas">Diagramas</a>
+    <a href="#modulos">Módulos</a>
+    <a href="#capturas">Capturas</a>
+    <a href="#futuro">Trabajo futuro</a>
+    <a href="#instalacion">Instalación</a>
+    <a href="#limites">Límites</a>
+    <a href="pdf/historia-clinica-gnu-health.pdf">Informe PDF</a>
+  </div>
+</nav>
+
+<main id="contenido">
+  <section class="seccion" id="resumen">
+    <div class="contenedor">
+      <h2>Resumen</h2>
+      <p class="entradilla">En GNU Health la información clínica de un paciente está repartida en muchos módulos: consultas, diagnósticos, recetas, estudios, vacunas. Para entender un caso, el profesional recorre varias pantallas. Se desarrolló, sin tocar el código oficial, una Historia Clínica orientada a problemas: se busca al paciente por DNI o número de historia clínica y se ve todo en una sola ficha, con los problemas relevantes marcados y una alerta de alergia crítica. Está instalada en el servidor de la institución, con pacientes de prueba.</p>
+      <p class="nota-datos">Todos los pacientes y datos que se muestran son ficticios.</p>
+    </div>
+  </section>
+
+  <section class="seccion seccion-alt" id="problema">
+    <div class="contenedor">
+      <h2>Problema y mejora</h2>
+      <div class="rejilla rejilla-3">
+        <article class="tarjeta tarjeta-problema">
+          <h3>Problema</h3>
+          <p>GNU Health no tiene una historia clínica única: sus datos viven en modelos separados. Eso hace lento el trabajo del profesional y dificulta la continuidad de la atención.</p>
+        </article>
+        <article class="tarjeta">
+          <h3>Mejora</h3>
+          <p>Tres módulos propios, agregados por herencia de Tryton, que no modifican el código oficial.</p>
+        </article>
+        <article class="tarjeta tarjeta-beneficio">
+          <h3>Beneficio</h3>
+          <p>Menos pantallas y menos clics, la información clave en un solo lugar, el problema clínico como eje de la historia y la alergia siempre visible.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="seccion" id="diagramas">
+    <div class="contenedor">
+      <h2>Diagramas</h2>
+      <div class="rejilla rejilla-2">
+        <figure class="figura figura-destacada">
+<a class="enlace-imagen" href="img/diagrama-flujo.png"><img src="img/diagrama-flujo.png" alt="Diagrama de flujo: antes cada dato estaba en otra pantalla; ahora se busca al paciente, tres piezas nuevas arman una ficha única con alerta de alergia y pestañas, y el resultado es menos clics y menos pantallas." width="1600" height="920" loading="lazy" decoding="async"></a>
+<figcaption>Cómo funciona</figcaption>
+</figure>
+<figure class="figura figura-destacada">
+<a class="enlace-imagen" href="img/mapa-mental.png"><img src="img/mapa-mental.png" alt="Mapa mental con cinco preguntas: qué resuelve, cómo se usa, qué se creó, si se tocó lo oficial y dónde está hoy, cada una con respuestas cortas." width="1360" height="1096" loading="lazy" decoding="async"></a>
+<figcaption>Preguntas frecuentes</figcaption>
+</figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="seccion seccion-alt" id="modulos">
+    <div class="contenedor">
+      <h2>Módulos</h2>
+      <div class="rejilla rejilla-3">
+        <article class="tarjeta modulo">
+  <h3><a href="https://github.com/vpeinado263/python-tryton/tree/main/gnu-health/historia-clinica/z_health_hcop">z_health_hcop</a></h3>
+  <p>Agrega la casilla HCOP a las condiciones del paciente para marcar los problemas clínicos relevantes.</p>
+  <code class="ruta">gnu-health/historia-clinica/z_health_hcop</code>
+</article>
+<article class="tarjeta modulo">
+  <h3><a href="https://github.com/vpeinado263/python-tryton/tree/main/gnu-health/historia-clinica/z_health_patient_id">z_health_patient_id</a></h3>
+  <p>Agrega la pestaña Identificación en la ficha del paciente.</p>
+  <code class="ruta">gnu-health/historia-clinica/z_health_patient_id</code>
+</article>
+<article class="tarjeta modulo">
+  <h3><a href="https://github.com/vpeinado263/python-tryton/tree/main/gnu-health/historia-clinica/z_health_historia_clinica">z_health_historia_clinica</a></h3>
+  <p>Buscador (DNI, N.º de historia clínica, apellido, nombre y filtros de hospitalizado, óbito y activo), lista de resultados y ficha única de solo lectura con alerta de alergia, datos de identidad y pestañas de antecedentes, consultas, recetas, laboratorio, imágenes y vacunación.</p>
+  <code class="ruta">gnu-health/historia-clinica/z_health_historia_clinica</code>
+</article>
+      </div>
+    </div>
+  </section>
+
+  <section class="seccion" id="capturas">
+    <div class="contenedor">
+      <h2>Capturas</h2>
+      <div class="galeria">
+        <figure class="figura">
+<a class="enlace-imagen" href="img/capturas/0.png"><img src="img/capturas/0.png" alt="Entrada de menú «Historia Clínica» en Salud." width="1356" height="714" loading="lazy" decoding="async"></a>
+<figcaption>Entrada de menú «Historia Clínica» en Salud.</figcaption>
+</figure>
+<figure class="figura">
+<a class="enlace-imagen" href="img/capturas/1.png"><img src="img/capturas/1.png" alt="La misma entrada con la interfaz en inglés." width="256" height="226" loading="lazy" decoding="async"></a>
+<figcaption>La misma entrada con la interfaz en inglés.</figcaption>
+</figure>
+<figure class="figura">
+<a class="enlace-imagen" href="img/capturas/2.png"><img src="img/capturas/2.png" alt="Asistente de búsqueda con DNI, N.º de historia clínica, apellido, nombre y filtros." width="1345" height="700" loading="lazy" decoding="async"></a>
+<figcaption>Asistente de búsqueda con DNI, N.º de historia clínica, apellido, nombre y filtros.</figcaption>
+</figure>
+<figure class="figura">
+<a class="enlace-imagen" href="img/capturas/3.png"><img src="img/capturas/3.png" alt="Búsqueda con criterios cargados (coincidencia parcial; DNI con o sin puntos)." width="1360" height="526" loading="lazy" decoding="async"></a>
+<figcaption>Búsqueda con criterios cargados (coincidencia parcial; DNI con o sin puntos).</figcaption>
+</figure>
+<figure class="figura">
+<a class="enlace-imagen" href="img/capturas/4.png"><img src="img/capturas/4.png" alt="Lista de resultados con DNI, identidad de género, sexo al nacer, edad, hospitalizado y óbito." width="1123" height="655" loading="lazy" decoding="async"></a>
+<figcaption>Lista de resultados con DNI, identidad de género, sexo al nacer, edad, hospitalizado y óbito.</figcaption>
+</figure>
+<figure class="figura">
+<a class="enlace-imagen" href="img/capturas/5.png"><img src="img/capturas/5.png" alt="Cabecera con alerta de alergia, identidad, obra social y antropometría." width="732" height="498" loading="lazy" decoding="async"></a>
+<figcaption>Cabecera con alerta de alergia, identidad, obra social y antropometría.</figcaption>
+</figure>
+<figure class="figura">
+<a class="enlace-imagen" href="img/capturas/6.png"><img src="img/capturas/6.png" alt="Antecedentes: problemas relevantes (HCOP), patológicos, historia familiar y quirúrgicos." width="829" height="717" loading="lazy" decoding="async"></a>
+<figcaption>Antecedentes: problemas relevantes (HCOP), patológicos, historia familiar y quirúrgicos.</figcaption>
+</figure>
+<figure class="figura">
+<a class="enlace-imagen" href="img/capturas/7.png"><img src="img/capturas/7.png" alt="Consultas con fecha y hora, especialidad, motivo, diagnóstico y presión arterial." width="1065" height="300" loading="lazy" decoding="async"></a>
+<figcaption>Consultas con fecha y hora, especialidad, motivo, diagnóstico y presión arterial.</figcaption>
+</figure>
+<figure class="figura">
+<a class="enlace-imagen" href="img/capturas/8.png"><img src="img/capturas/8.png" alt="Recetas: medicación habitual e historial de recetas emitidas." width="564" height="495" loading="lazy" decoding="async"></a>
+<figcaption>Recetas: medicación habitual e historial de recetas emitidas.</figcaption>
+</figure>
+<figure class="figura">
+<a class="enlace-imagen" href="img/capturas/9.png"><img src="img/capturas/9.png" alt="Laboratorio con muestra, diagnóstico, estado y urgencia." width="925" height="324" loading="lazy" decoding="async"></a>
+<figcaption>Laboratorio con muestra, diagnóstico, estado y urgencia.</figcaption>
+</figure>
+<figure class="figura">
+<a class="enlace-imagen" href="img/capturas/10.png"><img src="img/capturas/10.png" alt="Barra de acciones del cliente de Tryton tal como se ve hoy." width="642" height="135" loading="lazy" decoding="async"></a>
+<figcaption>Barra de acciones del cliente de Tryton tal como se ve hoy.</figcaption>
+</figure>
+<figure class="figura">
+<a class="enlace-imagen" href="img/capturas/11.png"><img src="img/capturas/11.png" alt="Vacunación con semáforo: al día, próxima y atrasada." width="1062" height="266" loading="lazy" decoding="async"></a>
+<figcaption>Vacunación con semáforo: al día, próxima y atrasada.</figcaption>
+</figure>
+<figure class="figura">
+<a class="enlace-imagen" href="img/capturas/12.png"><img src="img/capturas/12.png" alt="Imágenes: electrocardiograma del paciente." width="686" height="583" loading="lazy" decoding="async"></a>
+<figcaption>Imágenes: electrocardiograma del paciente.</figcaption>
+</figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="seccion seccion-alt" id="futuro">
+    <div class="contenedor">
+      <h2>Trabajo futuro</h2>
+      <div class="futuro">
+        <figure class="figura maqueta">
+<span class="etiqueta-maqueta">Maqueta</span>
+<a class="enlace-imagen" href="img/capturas/10_1.png"><img src="img/capturas/10_1.png" alt="Maqueta de una barra de acciones reducida para una historia clínica de solo lectura." width="1600" height="560" loading="lazy" decoding="async"></a>
+</figure>
+        <div>
+          <p class="aviso-maqueta">Maqueta: no está implementada.</p>
+          <ul class="lista-ideas">
+            <li>Barra de acciones reducida (imagen). Hoy la dibuja el cliente de Tryton, por lo que implementarla requiere modificar el cliente.</li>
+<li>Alergias codificadas: sustancia desde una lista estándar, severidad obligatoria y bloqueo al recetar fármacos de la misma familia.</li>
+<li>Línea de tiempo única de laboratorio e imágenes.</li>
+<li>Vista de internación para pacientes hospitalizados.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="seccion" id="instalacion">
+    <div class="contenedor">
+      <div class="instalacion">
+        <div>
+          <h2>Instalación</h2>
+          <ol class="pasos">
+            <li>Copiar las tres carpetas z_health_* a local/modules del servidor GNU Health.</li>
+<li>Enlazarlas dentro de trytond/modules.</li>
+<li>Actualizar cada módulo con: trytond-admin -c &lt;archivo de configuración&gt; -d &lt;base&gt; --update=&lt;módulo&gt;</li>
+<li>Reiniciar el servidor.</li>
+<li>Probado en GNU Health 5.0 (Tryton 7.0.33, PostgreSQL 15). No se debe modificar el código oficial.</li>
+          </ol>
+        </div>
+        <aside class="panel-limites" id="limites">
+          <h2>Límites</h2>
+          <ul class="lista-limites">
+            <li>No es una demostración en vivo: las pantallas son capturas de una imagen de laboratorio de GNU Health 5.0 (Tryton 7.0.33, PostgreSQL 15).</li>
+<li>Todos los pacientes y datos son ficticios.</li>
+<li>Los módulos se agregan sin modificar el código oficial y se pueden quitar.</li>
+<li>Proyecto de investigación y aprendizaje, no validado para uso clínico.</li>
+          </ul>
+        </aside>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="pie">
+  <div class="contenedor">
+    <p><strong>Historia Clínica orientada a problemas sobre GNU Health</strong> — Proyecto del Nivel 2 - Equipo 3 - Hospital Universitario</p>
+    <p>Autoría: Victor Peinado</p>
+    <p>Los módulos extienden GNU Health, que se distribuye bajo GPL-3. El archivo LICENSE se agrega aparte en el repositorio.</p>
+    <p>Todos los pacientes y datos que se muestran son ficticios.</p>
+    <p><a href="https://github.com/vpeinado263/python-tryton">Repositorio</a> · <a href="pdf/historia-clinica-gnu-health.pdf">Informe PDF</a></p>
+    <p class="meta">Sitio estático generado con Python a partir de <code>herramientas/contenido.json</code>. Sin JavaScript, sin CDN y sin fuentes externas.</p>
+  </div>
+</footer>
+</body>
+</html>

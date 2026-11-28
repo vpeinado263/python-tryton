@@ -1,0 +1,120 @@
+{
+    "titulo": "Historia Clínica orientada a problemas sobre GNU Health",
+    "subtitulo": "Proyecto del Nivel 2 - Equipo 3 - Hospital Universitario",
+    "repositorio": "https://github.com/vpeinado263/python-tryton",
+    "pdf": "pdf/historia-clinica-gnu-health.pdf",
+    "autoria": "Victor Peinado",
+    "licencia": "Los módulos extienden GNU Health, que se distribuye bajo GPL-3. El archivo LICENSE se agrega aparte en el repositorio.",
+    "aviso_datos": "Todos los pacientes y datos que se muestran son ficticios.",
+    "resumen": "En GNU Health la información clínica de un paciente está repartida en muchos módulos: consultas, diagnósticos, recetas, estudios, vacunas. Para entender un caso, el profesional recorre varias pantallas. Se desarrolló, sin tocar el código oficial, una Historia Clínica orientada a problemas: se busca al paciente por DNI o número de historia clínica y se ve todo en una sola ficha, con los problemas relevantes marcados y una alerta de alergia crítica. Está instalada en el servidor de la institución, con pacientes de prueba.",
+    "problema": "GNU Health no tiene una historia clínica única: sus datos viven en modelos separados. Eso hace lento el trabajo del profesional y dificulta la continuidad de la atención.",
+    "mejora": "Tres módulos propios, agregados por herencia de Tryton, que no modifican el código oficial.",
+    "beneficio": "Menos pantallas y menos clics, la información clave en un solo lugar, el problema clínico como eje de la historia y la alergia siempre visible.",
+    "diagramas": [
+      {
+        "titulo": "Cómo funciona",
+        "archivo": "img/diagrama-flujo.png",
+        "alt": "Diagrama de flujo: antes cada dato estaba en otra pantalla; ahora se busca al paciente, tres piezas nuevas arman una ficha única con alerta de alergia y pestañas, y el resultado es menos clics y menos pantallas."
+      },
+      {
+        "titulo": "Preguntas frecuentes",
+        "archivo": "img/mapa-mental.png",
+        "alt": "Mapa mental con cinco preguntas: qué resuelve, cómo se usa, qué se creó, si se tocó lo oficial y dónde está hoy, cada una con respuestas cortas."
+      }
+    ],
+    "modulos": [
+      {
+        "nombre": "z_health_hcop",
+        "ruta": "gnu-health/historia-clinica/z_health_hcop",
+        "descripcion": "Agrega la casilla HCOP a las condiciones del paciente para marcar los problemas clínicos relevantes."
+      },
+      {
+        "nombre": "z_health_patient_id",
+        "ruta": "gnu-health/historia-clinica/z_health_patient_id",
+        "descripcion": "Agrega la pestaña Identificación en la ficha del paciente."
+      },
+      {
+        "nombre": "z_health_historia_clinica",
+        "ruta": "gnu-health/historia-clinica/z_health_historia_clinica",
+        "descripcion": "Buscador (DNI, N.º de historia clínica, apellido, nombre y filtros de hospitalizado, óbito y activo), lista de resultados y ficha única de solo lectura con alerta de alergia, datos de identidad y pestañas de antecedentes, consultas, recetas, laboratorio, imágenes y vacunación."
+      }
+    ],
+    "capturas": [
+      {
+        "archivo": "img/capturas/0.png",
+        "pie": "Entrada de menú «Historia Clínica» en Salud."
+      },
+      {
+        "archivo": "img/capturas/1.png",
+        "pie": "La misma entrada con la interfaz en inglés."
+      },
+      {
+        "archivo": "img/capturas/2.png",
+        "pie": "Asistente de búsqueda con DNI, N.º de historia clínica, apellido, nombre y filtros."
+      },
+      {
+        "archivo": "img/capturas/3.png",
+        "pie": "Búsqueda con criterios cargados (coincidencia parcial; DNI con o sin puntos)."
+      },
+      {
+        "archivo": "img/capturas/4.png",
+        "pie": "Lista de resultados con DNI, identidad de género, sexo al nacer, edad, hospitalizado y óbito."
+      },
+      {
+        "archivo": "img/capturas/5.png",
+        "pie": "Cabecera con alerta de alergia, identidad, obra social y antropometría."
+      },
+      {
+        "archivo": "img/capturas/6.png",
+        "pie": "Antecedentes: problemas relevantes (HCOP), patológicos, historia familiar y quirúrgicos."
+      },
+      {
+        "archivo": "img/capturas/7.png",
+        "pie": "Consultas con fecha y hora, especialidad, motivo, diagnóstico y presión arterial."
+      },
+      {
+        "archivo": "img/capturas/8.png",
+        "pie": "Recetas: medicación habitual e historial de recetas emitidas."
+      },
+      {
+        "archivo": "img/capturas/9.png",
+        "pie": "Laboratorio con muestra, diagnóstico, estado y urgencia."
+      },
+      {
+        "archivo": "img/capturas/10.png",
+        "pie": "Barra de acciones del cliente de Tryton tal como se ve hoy."
+      },
+      {
+        "archivo": "img/capturas/11.png",
+        "pie": "Vacunación con semáforo: al día, próxima y atrasada."
+      },
+      {
+        "archivo": "img/capturas/12.png",
+        "pie": "Imágenes: electrocardiograma del paciente."
+      }
+    ],
+    "futuro": {
+      "aviso": "Maqueta: no está implementada.",
+      "imagen": "img/capturas/10_1.png",
+      "alt": "Maqueta de una barra de acciones reducida para una historia clínica de solo lectura.",
+      "ideas": [
+        "Barra de acciones reducida (imagen). Hoy la dibuja el cliente de Tryton, por lo que implementarla requiere modificar el cliente.",
+        "Alergias codificadas: sustancia desde una lista estándar, severidad obligatoria y bloqueo al recetar fármacos de la misma familia.",
+        "Línea de tiempo única de laboratorio e imágenes.",
+        "Vista de internación para pacientes hospitalizados."
+      ]
+    },
+    "limites": [
+      "No es una demostración en vivo: las pantallas son capturas de una imagen de laboratorio de GNU Health 5.0 (Tryton 7.0.33, PostgreSQL 15).",
+      "Todos los pacientes y datos son ficticios.",
+      "Los módulos se agregan sin modificar el código oficial y se pueden quitar.",
+      "Proyecto de investigación y aprendizaje, no validado para uso clínico."
+    ],
+    "instalacion": [
+      "Copiar las tres carpetas z_health_* a local/modules del servidor GNU Health.",
+      "Enlazarlas dentro de trytond/modules.",
+      "Actualizar cada módulo con: trytond-admin -c <archivo de configuración> -d <base> --update=<módulo>",
+      "Reiniciar el servidor.",
+      "Probado en GNU Health 5.0 (Tryton 7.0.33, PostgreSQL 15). No se debe modificar el código oficial."
+    ]
+  }
