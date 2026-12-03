@@ -114,14 +114,7 @@ Configuración del proyecto en Vercel:
 
 El archivo `sitio/vercel.json` mantiene la configuración estática. El proyecto está conectado al repositorio de GitHub, por lo que cada push a `main` genera una nueva publicación.
 
-Para desplegar manualmente:
-
-```bash
-cd sitio
-vercel --prod
-```
-
-La CLI de Vercel es opcional; no es necesaria para compilar ni para servir el sitio.
+Para volver a publicar, alcanza con hacer push a `main` o usar **Redeploy** desde el dashboard de Vercel. La CLI no es necesaria para compilar ni para servir el sitio.
 
 ### Contenido y recursos
 
