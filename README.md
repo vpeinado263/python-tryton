@@ -1,7 +1,7 @@
 # python-tryton
 Prácticas y desarrollo de módulos Tryton con Python.
 
-> Sitio del proyecto: [Historia Clínica de GNU Health](sitio/index.html) · [Informe completo en PDF](sitio/pdf/historia-clinica-gnu-health.pdf)
+> Sitio publicado: [historia-clinica-gnu-health.vercel.app](https://historia-clinica-gnu-health.vercel.app) · [Código del sitio](sitio/index.html) · [Informe completo en PDF](sitio/pdf/historia-clinica-gnu-health.pdf)
 
 ![Diagrama de flujo: antes cada dato estaba en otra pantalla; ahora se busca al paciente, tres piezas nuevas arman una ficha única con alerta de alergia y pestañas, y el resultado es menos clics y menos pantallas.](herramientas/assets/img/diagrama-flujo.png)
 
@@ -87,6 +87,7 @@ El generador usa solamente la biblioteca estándar de Python 3. Lee `herramienta
 sitio/
 ├── index.html
 ├── estilos.css
+├── vercel.json
 ├── img/
 │   ├── diagrama-flujo.png
 │   ├── mapa-mental.png
@@ -95,9 +96,32 @@ sitio/
     └── historia-clinica-gnu-health.pdf
 ```
 
-Para abrirlo localmente alcanza con abrir `sitio/index.html` en el navegador. También se puede publicar la carpeta `sitio/` en cualquier servidor estático o en GitHub Pages.
+Para abrirlo localmente alcanza con abrir `sitio/index.html` en el navegador. También se puede publicar la carpeta `sitio/` en cualquier servidor estático.
 
 `sitio/` es salida generada: para cambiar textos, pies de foto o rutas de imágenes, editar `herramientas/contenido.json` y volver a ejecutar el generador.
+
+### Despliegue en Vercel
+
+El sitio está publicado en **<https://historia-clinica-gnu-health.vercel.app>**.
+
+Configuración del proyecto en Vercel:
+
+- **Root Directory:** `sitio`
+- **Framework Preset:** Other
+- **Build Command:** vacío
+- **Output Directory:** `.`
+- **Production Branch:** `main`
+
+El archivo `sitio/vercel.json` mantiene la configuración estática. El proyecto está conectado al repositorio de GitHub, por lo que cada push a `main` genera una nueva publicación.
+
+Para desplegar manualmente:
+
+```bash
+cd sitio
+vercel --prod
+```
+
+La CLI de Vercel es opcional; no es necesaria para compilar ni para servir el sitio.
 
 ### Contenido y recursos
 
