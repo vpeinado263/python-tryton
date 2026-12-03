@@ -5,6 +5,10 @@ Prácticas y desarrollo de módulos Tryton con Python.
 
 ![Diagrama de flujo: antes cada dato estaba en otra pantalla; ahora se busca al paciente, tres piezas nuevas arman una ficha única con alerta de alergia y pestañas, y el resultado es menos clics y menos pantallas.](herramientas/assets/img/diagrama-flujo.png)
 
+## Documentación
+
+- [Resumen del proyecto para reclutadores](RESUMEN_PROYECTO.txt): qué se construyó, herramientas utilizadas, decisiones técnicas, métricas y preguntas frecuentes de entrevistas.
+
 ## Python, PostgreSQL y GNU Health
 
 Repositorio de prácticas del curso Desarrollo de Software Aplicado a Sistemas de Gestión Hospitalaria y Tecnologías Biomédicas. Reúne ejercicios de programación con Python y Tryton, consultas SQL e investigación de la estructura de un sistema de información hospitalaria real.

@@ -1,0 +1,591 @@
+================================================================================
+HISTORIA CLÍNICA ORIENTADA A PROBLEMAS SOBRE GNU HEALTH
+Resumen del proyecto para reclutadores y entrevistas técnicas
+================================================================================
+
+Documento descriptivo del repositorio y del trabajo realizado.
+Última actualización: 03/12/2026.
+Las métricas surgen del historial de Git y de los archivos versionados.
+
+--------------------------------------------------------------------------------
+1. FICHA RÁPIDA
+--------------------------------------------------------------------------------
+
+Proyecto        Historia Clínica orientada a problemas sobre GNU Health
+Autoría         Victor Peinado
+Contexto        Nivel 2 - Equipo 3 - Hospital Universitario.
+                Curso: Desarrollo de Software Aplicado a Sistemas de Gestión
+                Hospitalaria y Tecnologías Biomédicas.
+Rol             Desarrollo de los módulos de Tryton, las consultas SQL y el
+                sitio web de presentación. Ajustar esta línea si el reparto de
+                tareas del equipo fue distinto.
+Período         03/09/2026 a 03/12/2026 (47 commits de desarrollo).
+Repositorio     https://github.com/vpeinado263/python-tryton
+Sitio publicado https://historia-clinica-gnu-health.vercel.app
+Informe PDF     https://historia-clinica-gnu-health.vercel.app/pdf/historia-clinica-gnu-health.pdf
+
+Stack principal Python 3 · Tryton 7.0.33 · GNU Health 5.0 · PostgreSQL 15/16 ·
+                SQL · XML · HTML5 · CSS3 · Docker · DBeaver · Git/GitHub ·
+                Vercel · Linux/WSL
+Estado          Funcional en entorno de laboratorio. No validado para uso
+                clínico ni desplegado en producción real.
+
+--------------------------------------------------------------------------------
+2. RESUMEN EJECUTIVO (30 SEGUNDOS)
+--------------------------------------------------------------------------------
+
+GNU Health reparte la información clínica de un paciente en muchos módulos:
+consultas, diagnósticos, recetas, laboratorio, imágenes y vacunas. Para
+entender un caso, el profesional tiene que recorrer varias pantallas.
+
+Desarrollé tres módulos propios de Tryton, sin modificar el código oficial de
+GNU Health, que agregan un buscador de pacientes y una ficha clínica única de
+solo lectura. La ficha muestra identidad, alergia crítica, problemas
+relevantes (HCOP) y pestañas con antecedentes, consultas, recetas,
+laboratorio, imágenes y vacunación. Además, escribí las consultas SQL de
+análisis sobre una base simulada y sobre el esquema real de GNU Health, y
+construí un sitio estático para presentar el proyecto, generado con Python y
+publicado con despliegue continuo en Vercel.
+
+El objetivo es reducir pantallas y clics, poner el problema clínico como eje
+de la historia y mantener la alergia siempre visible. Es un proyecto de
+investigación y aprendizaje: usa datos ficticios y no reemplaza una validación
+clínica formal.
+
+--------------------------------------------------------------------------------
+3. EL PROBLEMA Y LA SOLUCIÓN
+--------------------------------------------------------------------------------
+
+Problema
+  En GNU Health los datos clínicos viven en modelos separados. No existe una
+  vista única que consolide el caso del paciente, lo que hace lento el trabajo
+  del profesional y dificulta la continuidad de la atención.
+
+Solución
+  Tres módulos que extienden GNU Health por herencia de Tryton:
+    1. z_health_hcop: marca los problemas clínicos relevantes.
+    2. z_health_patient_id: agrega la pestaña Identificación al paciente.
+    3. z_health_historia_clinica: buscador, lista de resultados y ficha única
+       de solo lectura con alerta de alergia y pestañas por área clínica.
+
+Beneficio esperado
+  Menos pantallas y menos clics, información clave en un solo lugar, el
+  problema clínico como eje de la historia y la alergia siempre visible.
+  (Beneficio esperado, no medido con usuarios reales.)
+
+--------------------------------------------------------------------------------
+4. QUÉ CONSTRUÍ CONCRETAMENTE
+--------------------------------------------------------------------------------
+
+4.1. TRES MÓDULOS DE TRYTON (Python + XML)
+
+  z_health_hcop
+    - Agrega el campo booleano "hcop" a gnuhealth.patient.disease mediante
+      PoolMeta (herencia del modelo, sin tocar el módulo oficial).
+    - Extiende la vista de condiciones del paciente con la casilla HCOP.
+    - Permite distinguir los problemas clínicos relevantes del resto del
+      historial.
+
+  z_health_patient_id
+    - Agrega la pestaña "Identificación" en la ficha del paciente, después
+      de la pestaña de familia.
+    - Reúne paciente, género, edad, fecha de nacimiento, PUID y foto.
+
+  z_health_historia_clinica
+    - Extiende gnuhealth.patient con campos calculados (fields.Function):
+      DNI formateado, número de historia clínica, identidad de género, sexo
+      al nacer, edad exacta, peso, talla, IMC y contadores de estudios.
+    - Agrega buscadores propios (searcher) para DNI y número de historia
+      clínica, de modo que se puedan filtrar aunque sean campos calculados.
+    - Implementa un asistente (Wizard) de búsqueda con DNI, número de historia
+      clínica, apellido, nombre y filtros de hospitalizado, óbito y activo.
+    - Construye una lista de resultados compacta y un formulario dedicado
+      (vista independiente, sin heredar la ficha estándar).
+    - Muestra un banner de alergia crítica solo cuando el paciente tiene el
+      marcador correspondiente (view_attributes + PYSON).
+    - Agrega pestañas: Antecedentes (problemas HCOP, patológicos, familiares,
+      quirúrgicos), Consultas, Recetas, Laboratorio, Imágenes y Vacunación.
+    - Calcula el estado de vacunación con semáforo: Al día, Próxima o
+      Atrasada, según la fecha de la próxima dosis (30 días de margen).
+    - Resalta la presión arterial en la lista de consultas: rojo desde
+      140/90 mmHg y amarillo desde 130/80 mmHg.
+    - Muestra la evolución de cada problema: cantidad de evaluaciones y fecha
+      de la última.
+    - Incluye icono SVG propio para la alerta de alergia.
+
+  Detalles de implementación que vale mencionar en una entrevista:
+    - Se usó herencia por PoolMeta en lugar de copiar módulos oficiales, para
+      que las actualizaciones de GNU Health no rompan el desarrollo.
+    - Los campos calculados evitan duplicar datos en la base.
+    - Los buscadores traducen criterios de negocio (DNI con o sin puntos) a
+      dominios de Tryton.
+    - Las listas compactas usan priority=100 para no reemplazar las vistas
+      estándar del sistema.
+    - Las vistas manejan compatibilidad con campos opcionales (por ejemplo,
+      biological_sex) para no fallar si el módulo base no los expone.
+
+4.2. SQL Y ANÁLISIS DE DATOS
+
+  Base simulada (PostgreSQL 16 en Docker + DBeaver)
+    - Esquema de pacientes, profesionales y consultas.
+    - Datos ficticios para practicar.
+    - Actividad 1: SELECT, columnas, filtros, ORDER BY y LIMIT.
+    - Actividad 2: JOIN, LEFT JOIN, COUNT, GROUP BY, HAVING y DATE_TRUNC
+      para indicadores hospitalarios.
+
+  Esquema real de GNU Health (máquina virtual, PostgreSQL 15)
+    - Actividad 3: exploración de information_schema, tablas, columnas,
+      claves primarias y foráneas, relaciones entre pacientes, citas,
+      profesionales y evaluaciones. Todo en modo lectura.
+    - Trabajo final: análisis del proceso de atención ambulatoria
+      (turno - evaluación - diagnóstico CIE-10), con la sesión configurada
+      como solo lectura (SET default_transaction_read_only = on).
+    - 9 consultas analíticas: filtros y ordenamiento, JOIN y LEFT JOIN,
+      agregaciones con GROUP BY, porcentajes, CASE para clasificar presión
+      arterial, NOT EXISTS para detectar turnos sin evaluación y series
+      mensuales.
+    - Precauciones de confidencialidad: solo SELECT/SHOW, sin nombres, fotos
+      ni datos de contacto; se usan identificadores numéricos.
+
+4.3. PYTHON Y TRYTON (PRÁCTICAS PROGRESIVAS)
+
+  - Día 1: clases, propiedades con validación, __repr__, __eq__ y reglas de
+    negocio simples (MedicalRecord).
+  - Día 2: métodos de clase, métodos estáticos, closures, decoradores y
+    generadores aplicados a ejemplos del dominio de salud.
+  - Día 3: módulo training_health con modelos ModelSQL/ModelView, relaciones
+    Many2One, vistas XML, tryton.cfg y empaquetado con pyproject.toml.
+
+4.4. SITIO WEB ESTÁTICO GENERADO CON PYTHON
+
+  - Generador propio de 1.160 líneas, solo biblioteca estándar:
+    argparse, json, pathlib, shutil, html, struct, zlib.
+  - Lee herramientas/contenido.json como fuente única de textos, rutas y
+    metadatos.
+  - Copia 16 imágenes y el PDF, y escribe index.html + estilos.css.
+  - Genera el favicon SVG y dibuja los PNG de 64x64 y 180x180 a mano,
+    comprimiendo con zlib.
+  - HTML semántico, CSS propio, diseño responsive, estilos de impresión,
+    enlaces accesibles, textos alternativos y foco visible.
+  - Sin JavaScript, sin CDN, sin fuentes externas y sin dependencias de
+    terceros.
+  - Valida que existan todas las imágenes y el PDF antes de generar, y falla
+    con un mensaje claro si falta un recurso.
+  - Opciones de línea de comandos: --contenido, --assets, --pdf-origen y
+    --salida.
+
+4.5. INFRAESTRUCTURA Y DESPLIEGUE
+
+  - Docker Compose con PostgreSQL 16, variables por .env, healthcheck y
+    volumen persistente.
+  - Entorno GNU Health 5.0 / Tryton 7.0.33 / PostgreSQL 15 en máquina virtual.
+  - Git y GitHub con historial de 47 commits de desarrollo.
+  - Proyecto en Vercel con Root Directory "sitio", sin build, Output
+    Directory ".", rama de producción "main" y despliegue automático en cada
+    push.
+  - Verificación posterior al despliegue: portada, CSS, imágenes, favicon y
+    PDF responden 200 con el tipo MIME correcto.
+
+4.6. HERRAMIENTAS UTILIZADAS
+
+  Python 3            Lenguaje principal, scripts y generador del sitio.
+  Tryton 7.0.33       Framework de los módulos (modelos, vistas, wizard).
+  GNU Health 5.0      Sistema hospitalario base que se extiende.
+  PostgreSQL 15/16    Base de datos del entorno real y de la base simulada.
+  SQL                 Consultas de exploración, validación y análisis.
+  Docker Compose      PostgreSQL 16 local con volumen y healthcheck.
+  DBeaver             Cliente gráfico para ejecutar y revisar consultas.
+  Git / GitHub        Versionado, historial e integración con Vercel.
+  Vercel              Publicación estática con despliegue continuo.
+  WSL / Linux         Entorno de desarrollo y ejecución.
+  HTML5 / CSS3        Sitio sin JavaScript ni frameworks.
+  Navegador + curl    Verificación visual, de enlaces y de códigos HTTP.
+  zlib / struct       Generación del favicon PNG sin dependencias.
+
+--------------------------------------------------------------------------------
+5. MÉTRICAS DEL PROYECTO
+--------------------------------------------------------------------------------
+
+  Módulos Tryton propios .......................... 3
+  Consultas analíticas del trabajo final ........... 9
+  Archivos SQL ..................................... 9
+  Informes PDF de evidencia ........................ 6
+  Capturas del sistema publicadas .................. 13
+  Maquetas publicadas .............................. 1
+  Imágenes totales del sitio ....................... 16
+  Secciones del sitio .............................. 8
+  Líneas del generador del sitio ................... 1.160
+  Dependencias externas del sitio .................. 0
+  Commits de desarrollo ............................ 47
+  Archivos versionados ............................. 107
+  Tamaño del PDF publicado ......................... 1,19 MB
+
+Nota: las métricas corresponden al 03/12/2026, antes de agregar este
+documento. Los conteos de commits y archivos cambian con el uso del repo.
+
+--------------------------------------------------------------------------------
+6. DECISIONES TÉCNICAS Y POR QUÉ
+--------------------------------------------------------------------------------
+
+1. Extender GNU Health en lugar de bifurcarlo.
+   Permite actualizar el sistema base sin perder cambios y desinstalar los
+   módulos si dejan de usarse.
+
+2. Campos calculados en lugar de columnas duplicadas.
+   La edad, el IMC y los contadores se derivan de los datos existentes; no se
+   genera deuda de sincronización.
+
+3. Buscadores a medida para DNI y número de historia clínica.
+   El DNI se guarda en identificaciones alternativas y suele cargarse con
+   puntos. El searcher normaliza la entrada y permite buscar con o sin puntos
+   y con coincidencia parcial.
+
+4. Ficha de solo lectura.
+   La historia clínica es una vista de consulta; la edición sigue en los
+   módulos originales. Así se reduce el riesgo de inconsistencias.
+
+5. Vistas compactas con prioridad alta.
+   Se usan solo dentro de la ficha y no alteran las pantallas estándar del
+   resto del sistema.
+
+6. Generador estático con la biblioteca estándar.
+   El sitio no necesita Node, frameworks ni build. Cualquier persona con
+   Python 3 puede regenerarlo, y el contenido queda separado de la
+   presentación en un JSON.
+
+7. Sitio sin JavaScript.
+   El contenido es informativo: HTML y CSS alcanzan. Se gana velocidad,
+   accesibilidad básica y menos superficie de ataque.
+
+8. Vercel con la carpeta "sitio" como raíz.
+   Evita publicar el resto del repositorio, no requiere build y da despliegue
+   continuo desde GitHub con HTTPS y CDN.
+
+9. SQL de solo lectura sobre datos ficticios.
+   Demuestra análisis sin exponer información real ni modificar la base.
+
+--------------------------------------------------------------------------------
+7. DESAFÍOS Y CÓMO LOS RESOLVÍ
+--------------------------------------------------------------------------------
+
+- Consolidar datos dispersos sin tocar el núcleo.
+  Solución: herencia de modelos y vistas de Tryton, más vistas dedicadas para
+  la ficha.
+
+- DNI cargado con puntos y búsquedas parciales.
+  Solución: normalización a dígitos en el searcher y conservación del comodín
+  para las búsquedas ilike.
+
+- Nombres de campos inversos distintos entre módulos de GNU Health
+  (por ejemplo, gnuhealth.vaccination usa "name").
+  Solución: contar sobre las colecciones One2Many del propio paciente en
+  lugar de depender de search_count y del nombre del campo inverso.
+
+- Edad de pacientes fallecidos sin fecha de óbito.
+  Solución: usar la fecha de defunción cuando existe y, como respaldo, parsear
+  la edad calculada por el sistema.
+
+- Que las vistas compactas no reemplacen a las estándar.
+  Solución: priority=100 y referencia explícita desde la ficha.
+
+- Scroll y altura de las pestañas en el cliente de Tryton.
+  Solución: altura en el notebook y yexpand/yfill en las tablas; documentado
+  en el XML para no repetir el error.
+
+- Imágenes con dimensiones declaradas distintas de las reales.
+  Solución: el generador lee el ancho y alto reales del PNG y los escribe en
+  el HTML, evitando saltos de layout.
+
+- Publicación con la raíz del proyecto mal configurada en Vercel.
+  Solución: Root Directory "sitio", sin build, y verificación de recursos
+  después de cada despliegue.
+
+--------------------------------------------------------------------------------
+8. PREGUNTAS FRECUENTES DE RECLUTADORES (CON RESPUESTAS)
+--------------------------------------------------------------------------------
+
+P: ¿Qué es este proyecto en una frase?
+R: Una extensión de GNU Health que reúne la historia clínica de un paciente
+   en una sola ficha, con los problemas relevantes y la alergia siempre
+   visibles, más el análisis SQL y el sitio de presentación del trabajo.
+
+P: ¿Cuál fue tu rol?
+R: Desarrollé los tres módulos de Tryton, las consultas SQL y el sitio
+   estático con su despliegue. El proyecto se presentó en el marco del
+   Equipo 3 del Nivel 2; conviene detallar el reparto si el equipo tuvo otras
+   responsabilidades.
+
+P: ¿Por qué elegiste GNU Health?
+R: Porque es un sistema hospitalario real, de código abierto y con un modelo
+   de datos complejo. Eso permitió practicar extensibilidad, SQL y análisis
+   de un esquema realista sin inventar un dominio.
+
+P: ¿Modificaste el código oficial?
+R: No. Los módulos se agregan por herencia y se pueden quitar. Esa fue una
+   restricción explícita del trabajo.
+
+P: ¿Cómo se instala?
+R: Se copian las tres carpetas z_health_* a local/modules, se enlazan en
+   trytond/modules, se actualiza cada módulo con trytond-admin y se reinicia
+   el servidor. Probado en GNU Health 5.0, Tryton 7.0.33 y PostgreSQL 15.
+
+P: ¿Cómo buscás un paciente?
+R: Por DNI (con o sin puntos), número de historia clínica, apellido o nombre,
+   con filtros de hospitalizado, óbito y activo. La búsqueda es parcial:
+   "bet" encuentra "Betz".
+
+P: ¿Cómo calculás la edad?
+R: En años exactos; los menores de un año se muestran en meses o días. Si el
+   paciente falleció, se calcula hasta la fecha de defunción.
+
+P: ¿Cómo funciona la alerta de alergia?
+R: La ficha muestra un banner solo si el paciente tiene el marcador de alergia
+   crítica. La visibilidad se resuelve con view_attributes y PYSON, sin
+   duplicar la lógica en la vista.
+
+P: ¿Cómo se calcula el estado de vacunación?
+R: Según la próxima dosis: vencida = Atrasada (rojo), dentro de 30 días =
+   Próxima (amarillo), sin próxima dosis o a más de 30 días = Al día (verde).
+
+P: ¿Qué SQL sabés escribir?
+R: SELECT con filtros y orden, JOIN y LEFT JOIN, agregaciones con COUNT y
+   GROUP BY, HAVING, CASE, subconsultas NOT EXISTS, DATE_TRUNC, consultas al
+   catálogo information_schema y sesiones de solo lectura.
+
+P: ¿Cómo protegiste los datos?
+R: Todos los pacientes son ficticios. En el trabajo final la sesión se pone
+   en solo lectura, solo se usan SELECT/SHOW y no se consultan nombres, fotos
+   ni datos de contacto. Los secretos van en .env y están fuera de Git.
+
+P: ¿Cómo probaste el sistema?
+R: Pruebas manuales de los flujos en la imagen de laboratorio de GNU Health;
+   validación de HTML, CSS, enlaces y recursos del sitio; generación
+   idempotente; verificación de códigos HTTP y tipos MIME después del
+   despliegue. No hay una suite de tests automatizados.
+
+P: ¿Qué fue lo más difícil?
+R: Entender el modelo de datos de GNU Health y lograr una ficha única sin
+   tocar el núcleo, manteniendo compatibilidad con campos y relaciones que
+   varían entre módulos.
+
+P: ¿Qué aprendiste?
+R: Extensibilidad de Tryton, diseño de campos calculados y buscadores,
+   análisis de esquemas SQL reales, generación de sitios con la biblioteca
+   estándar, despliegue continuo y documentación técnica.
+
+P: ¿Qué limitaciones tiene?
+R: No es una demo en vivo: las pantallas son capturas de un entorno de
+   laboratorio. Los datos son ficticios, no está validado clínicamente y no
+   se probó a escala. Tampoco hay tests automatizados ni auditoría formal de
+   accesibilidad.
+
+P: ¿Está listo para producción?
+R: No. Para un hospital real faltaría validación clínica, pruebas con
+   usuarios, control de permisos y auditoría, gestión de datos sensibles,
+   plan de migraciones, monitoreo, respaldos y una suite de pruebas.
+
+P: ¿Cómo escalaría el sistema?
+R: Con pruebas automatizadas, integración continua, permisos por rol,
+   auditoría de accesos, paginación y índices para grandes volúmenes,
+   internacionalización, y migración a una versión soportada de Tryton/GNU
+   Health.
+
+P: ¿Por qué el sitio no usa JavaScript?
+R: Porque es contenido estático. HTML y CSS alcanzan, carga rápido, funciona
+   sin conexión una vez abierto y reduce dependencias y superficie de ataque.
+
+P: ¿Cómo se despliega?
+R: Push a main. Vercel publica la carpeta sitio con despliegue automático.
+   También se puede regenerar el sitio con python3 herramientas/generar_sitio.py
+   y desplegar manualmente con la CLI.
+
+P: ¿Qué harías distinto?
+R: Agregar tests desde el inicio, separar antes el contenido de la
+   presentación, incluir el archivo LICENSE desde el primer commit y
+   automatizar validaciones de HTML y enlaces en integración continua.
+
+P: ¿Cómo organizaste el trabajo?
+R: Por incrementos: primero ejercicios de Python, después SQL sobre la base
+   simulada y el esquema real, luego los módulos de GNU Health y al final el
+   sitio y el despliegue. Cada etapa quedó en commits y documentada en el
+   README.
+
+P: ¿Trabajaste en equipo?
+R: El proyecto se presentó como Equipo 3 del Nivel 2. Mi aporte se concentró
+   en los módulos, las consultas SQL y el sitio; el repositorio separa el
+   alcance por carpetas para integrar otras partes. Ajustar el detalle del
+   reparto según la experiencia real.
+
+P: ¿Cuál fue tu mayor aporte?
+R: Convertir varios módulos dispersos de GNU Health en un flujo concreto de
+   trabajo: buscar al paciente y entender su caso en una sola ficha, sin
+   tocar el código oficial.
+
+P: ¿Dónde está el código?
+R: https://github.com/vpeinado263/python-tryton
+   Sitio: https://historia-clinica-gnu-health.vercel.app
+
+--------------------------------------------------------------------------------
+9. CÓMO CONTARLO EN UNA ENTREVISTA (FORMATO STAR)
+--------------------------------------------------------------------------------
+
+Situación
+  GNU Health fragmenta la información clínica en varios módulos y el
+  profesional pierde tiempo navegando entre pantallas.
+
+Tarea
+  Crear una vista única de consulta, sin modificar el código oficial, que
+  priorice los problemas clínicos y la alergia.
+
+Acción
+  Extendí modelos y vistas de Tryton con tres módulos; agregué campos
+  calculados y buscadores; diseñé un asistente de búsqueda y una ficha con
+  pestañas; escribí las consultas SQL de validación y análisis; y construí y
+  publiqué un sitio estático para documentar el trabajo.
+
+Resultado
+  Una ficha consolidada con 6 pestañas clínicas, búsqueda por DNI o número de
+  historia clínica, alerta de alergia condicional y semáforo de vacunación.
+  El sitio quedó publicado con despliegue continuo y sin dependencias
+  externas.
+
+--------------------------------------------------------------------------------
+10. HABILIDADES DEMOSTRADAS (CON EVIDENCIA)
+--------------------------------------------------------------------------------
+
+Python
+  POO, properties, validaciones, métodos especiales, decoradores, closures,
+  generadores, argparse, pathlib, json, zlib y struct.
+  Evidencia: módulos z_health_*, generador del sitio, ejercicios dia-1 a dia-3.
+
+Tryton / GNU Health
+  Herencia de modelos con PoolMeta, campos Function, searchers, wizard,
+  vistas form/tree, actions, menús, iconos, tryton.cfg y actualización de
+  módulos.
+  Evidencia: gnu-health/historia-clinica/.
+
+SQL y bases de datos
+  DDL y DML básico, SELECT, JOIN, agregaciones, subconsultas, funciones de
+  fecha, information_schema, restricciones y sesiones de solo lectura.
+  Evidencia: postgresql/.
+
+Análisis de datos clínicos
+  Indicadores hospitalarios, clasificación de presión arterial, ocupación de
+  agenda, detección de turnos sin evaluación y series mensuales.
+  Evidencia: postgresql/trabajo-final-gnu-health/.
+
+Desarrollo web
+  HTML semántico, CSS responsive, print styles, accesibilidad básica,
+  favicon generado por código y sitios estáticos sin JavaScript.
+  Evidencia: herramientas/generar_sitio.py y sitio/.
+
+DevOps y herramientas
+  Docker Compose, variables de entorno, Git/GitHub, Vercel, despliegue
+  continuo, verificación de recursos y tipos MIME.
+  Evidencia: docker-compose.yml, .env.example, sitio/vercel.json.
+
+Documentación y comunicación
+  README ampliado, informes PDF, comentarios técnicos en el código,
+  contenido centralizado en JSON y este resumen.
+  Evidencia: README.md, herramientas/contenido.json, informes en postgresql/.
+
+--------------------------------------------------------------------------------
+11. CÓMO EJECUTAR O DEMOSTRAR EL PROYECTO
+--------------------------------------------------------------------------------
+
+Sitio estático (no requiere GNU Health):
+  python3 herramientas/generar_sitio.py
+  python3 -m http.server 8000 -d sitio
+  Abrir http://localhost:8000
+
+Solo ver el sitio ya generado:
+  Abrir sitio/index.html en el navegador.
+
+PostgreSQL de prácticas:
+  cp .env.example .env        (completar POSTGRES_PASSWORD)
+  docker compose up -d postgres
+
+Módulos de GNU Health:
+  1. Copiar las tres carpetas z_health_* a local/modules.
+  2. Enlazarlas dentro de trytond/modules.
+  3. trytond-admin -c <config> -d <base> --update=<módulo>
+  4. Reiniciar el servidor.
+
+Requisitos del sitio: Python 3 y nada más. Sin pip install.
+
+--------------------------------------------------------------------------------
+12. ESTRUCTURA DEL REPOSITORIO (RESUMEN)
+--------------------------------------------------------------------------------
+
+gnu-health/historia-clinica/   Módulos z_health_* y PDF del proyecto
+herramientas/                  Generador del sitio, JSON de contenido y assets
+postgresql/                    Esquema simulado, actividades y trabajo final
+python-tryton/                 Ejercicios de Python y módulo training_health
+sitio/                         Salida generada y publicada en Vercel
+README.md                      Documentación general
+RESUMEN_PROYECTO.txt           Este documento
+docker-compose.yml             PostgreSQL 16 para prácticas
+trytond.conf                   Configuración de Tryton (fuera de Git)
+.env.example                   Variables de entorno de ejemplo
+
+--------------------------------------------------------------------------------
+13. LIMITACIONES Y TRANSPARENCIA
+--------------------------------------------------------------------------------
+
+- No es una demostración en vivo de GNU Health: las pantallas publicadas son
+  capturas de una imagen de laboratorio (GNU Health 5.0, Tryton 7.0.33,
+  PostgreSQL 15).
+- Todos los pacientes y datos son ficticios.
+- Proyecto de investigación y aprendizaje; no validado para uso clínico.
+- Sin suite de tests automatizados ni pipeline de integración continua más
+  allá del despliegue automático de Vercel.
+- Sin auditoría formal de accesibilidad ni de seguridad.
+- El archivo LICENSE (GPL-3, heredada de GNU Health) está pendiente de
+  agregar al repositorio.
+- El sitio es de una sola página y no tiene internacionalización ni analítica.
+
+--------------------------------------------------------------------------------
+14. PRÓXIMOS PASOS POSIBLES
+--------------------------------------------------------------------------------
+
+1. Alergias codificadas: sustancia desde una lista estándar, severidad
+   obligatoria y bloqueo al recetar fármacos de la misma familia.
+2. Línea de tiempo única de laboratorio e imágenes.
+3. Vista de internación para pacientes hospitalizados.
+4. Tests automatizados de los cálculos (edad, IMC, semáforo, DNI) y del
+   generador del sitio.
+5. Integración continua con validación de HTML, CSS y enlaces.
+6. Agregar LICENSE y una guía de contribución.
+7. Migrar a una versión soportada de Tryton/GNU Health y documentar el
+   procedimiento de actualización.
+
+--------------------------------------------------------------------------------
+15. GLOSARIO PARA ENTREVISTADORES NO TÉCNICOS
+--------------------------------------------------------------------------------
+
+GNU Health       Sistema de información hospitalaria de código abierto.
+Tryton           Framework empresarial en Python sobre el que se apoya
+                 GNU Health.
+HCOP             Historia Clínica Orientada a Problemas: organiza el
+                 expediente alrededor de los problemas del paciente.
+NHC              Número de historia clínica.
+CIE-10           Clasificación Internacional de Enfermedades, décima revisión.
+ORM              Técnica para trabajar con la base de datos usando objetos.
+Wizard           Asistente paso a paso dentro de la interfaz.
+Vercel           Plataforma de publicación web con despliegue automático.
+Docker           Herramienta para ejecutar servicios en contenedores.
+DBeaver          Cliente gráfico para administrar bases de datos.
+
+--------------------------------------------------------------------------------
+16. CONTACTO Y ENLACES
+--------------------------------------------------------------------------------
+
+Autor      Victor Peinado
+GitHub     https://github.com/vpeinado263
+Proyecto   https://github.com/vpeinado263/python-tryton
+Sitio      https://historia-clinica-gnu-health.vercel.app
+Informe    https://historia-clinica-gnu-health.vercel.app/pdf/historia-clinica-gnu-health.pdf
+
+================================================================================
+Fin del documento.
+================================================================================
