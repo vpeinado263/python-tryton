@@ -13,6 +13,7 @@ import json
 import shutil
 import struct
 import sys
+import zlib
 from pathlib import Path
 from urllib.parse import quote
 
@@ -683,6 +684,96 @@ a:hover {
 }
 """
 
+FAVICON_SVG = """\
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img">
+  <title>Historia Clínica · GNU Health</title>
+  <defs>
+    <linearGradient id="fondo" x1="0" y1="0" x2="0" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0f8a9e"/>
+      <stop offset="1" stop-color="#075965"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#fondo)"/>
+  <g fill="#ffffff">
+    <rect x="26" y="13" width="12" height="38" rx="3.5"/>
+    <rect x="13" y="26" width="38" height="12" rx="3.5"/>
+  </g>
+</svg>
+"""
+
+# Colores del icono, en el mismo orden que la cabecera del sitio.
+FAVICON_ARRIBA = (15, 138, 158)
+FAVICON_ABAJO = (7, 89, 101)
+
+
+def _dentro_redondeado(
+    x: float, y: float, x0: float, y0: float, x1: float, y1: float, radio: float
+) -> bool:
+    """Indica si un punto cae dentro de un rectángulo con esquinas redondeadas."""
+    if x < x0 or x > x1 or y < y0 or y > y1:
+        return False
+    cx = min(max(x, x0 + radio), x1 - radio)
+    cy = min(max(y, y0 + radio), y1 - radio)
+    dx = x - cx
+    dy = y - cy
+    return dx * dx + dy * dy <= radio * radio
+
+
+def _fragmento_png(tipo: bytes, datos: bytes) -> bytes:
+    """Arma un chunk PNG con su longitud y CRC."""
+    crc = zlib.crc32(tipo + datos) & 0xFFFFFFFF
+    return struct.pack(">I", len(datos)) + tipo + datos + struct.pack(">I", crc)
+
+
+def crear_favicon_png(tamano: int) -> bytes:
+    """Dibuja el icono y devuelve un PNG RGBA sin dependencias externas."""
+    muestras = 4  # supermuestreo por eje para bordes suaves
+    # Coordenadas normalizadas sobre un lienzo de 64 x 64.
+    cruz_vertical = (26 / 64, 13 / 64, 38 / 64, 51 / 64, 3.5 / 64)
+    cruz_horizontal = (13 / 64, 26 / 64, 51 / 64, 38 / 64, 3.5 / 64)
+
+    filas = bytearray()
+    for fila in range(tamano):
+        filas.append(0)  # filtro "none" de PNG
+        for columna in range(tamano):
+            r = g = b = 0
+            cubiertos = 0
+            for sub_y in range(muestras):
+                y = (fila + (sub_y + 0.5) / muestras) / tamano
+                mezcla = y
+                fondo = tuple(
+                    round(arriba + (abajo - arriba) * mezcla)
+                    for arriba, abajo in zip(FAVICON_ARRIBA, FAVICON_ABAJO)
+                )
+                for sub_x in range(muestras):
+                    x = (columna + (sub_x + 0.5) / muestras) / tamano
+                    if not _dentro_redondeado(x, y, 0.0, 0.0, 1.0, 1.0, 14 / 64):
+                        continue
+                    if _dentro_redondeado(x, y, *cruz_vertical) or _dentro_redondeado(
+                        x, y, *cruz_horizontal
+                    ):
+                        color = (255, 255, 255)
+                    else:
+                        color = fondo
+                    r += color[0]
+                    g += color[1]
+                    b += color[2]
+                    cubiertos += 1
+            total = muestras * muestras
+            if cubiertos:
+                filas.extend((r // cubiertos, g // cubiertos, b // cubiertos))
+            else:
+                filas.extend((0, 0, 0))
+            filas.append(round(255 * cubiertos / total))
+
+    cabecera = struct.pack(">IIBBBBB", tamano, tamano, 8, 6, 0, 0, 0)
+    return (
+        b"\x89PNG\r\n\x1a\n"
+        + _fragmento_png(b"IHDR", cabecera)
+        + _fragmento_png(b"IDAT", zlib.compress(bytes(filas), 9))
+        + _fragmento_png(b"IEND", b"")
+    )
+
 
 def esc(valor: object) -> str:
     """Escapa texto para usarlo en HTML."""
@@ -807,6 +898,10 @@ def construir_html(contenido: dict, ruta_assets: Path) -> str:
 <meta name="description" content="{esc(contenido["resumen"])}">
 <meta name="author" content="{esc(autoria)}">
 <meta name="robots" content="index, follow">
+<meta name="theme-color" content="#0b7285">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
@@ -999,6 +1094,9 @@ def generar(
     copiar_recurso(pdf_origen, salida / contenido["pdf"])
 
     (salida / "estilos.css").write_text(CSS, encoding="utf-8")
+    (salida / "favicon.svg").write_text(FAVICON_SVG, encoding="utf-8")
+    (salida / "favicon.png").write_bytes(crear_favicon_png(64))
+    (salida / "apple-touch-icon.png").write_bytes(crear_favicon_png(180))
     (salida / "index.html").write_text(
         construir_html(contenido, assets_dir), encoding="utf-8"
     )
@@ -1006,6 +1104,7 @@ def generar(
     print(f"Sitio generado en: {salida}")
     print(f"  - index.html")
     print(f"  - estilos.css")
+    print(f"  - favicon.svg, favicon.png, apple-touch-icon.png")
     print(f"  - {contenido['pdf']}")
     print(f"  - {len(rutas_de_imagen(contenido))} imágenes")
 

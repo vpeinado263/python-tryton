@@ -87,6 +87,9 @@ El generador usa solamente la biblioteca estándar de Python 3. Lee `herramienta
 sitio/
 ├── index.html
 ├── estilos.css
+├── favicon.svg
+├── favicon.png
+├── apple-touch-icon.png
 ├── vercel.json
 ├── img/
 │   ├── diagrama-flujo.png
@@ -122,6 +125,7 @@ Para volver a publicar, alcanza con hacer push a `main` o usar **Redeploy** desd
 - `herramientas/assets/` contiene las imágenes que el generador copia al sitio.
 - El PDF se toma de `gnu-health/historia-clinica/docs/historia-clinica-gnu-health.pdf.pdf` y se publica como `sitio/pdf/historia-clinica-gnu-health.pdf`.
 - Las capturas y el mapa mental se obtuvieron del informe PDF. El diagrama de flujo y la maqueta de la barra reducida son ilustraciones preparadas para el sitio a partir de los textos del JSON.
+- El favicon (`favicon.svg`, `favicon.png` y `apple-touch-icon.png`) lo dibuja el generador con la biblioteca estándar: un cuadrado redondeado con los colores del sitio y una cruz blanca.
 
 Opciones del generador:
 
