@@ -108,7 +108,7 @@ Configuración del proyecto en Vercel:
 
 - **Root Directory:** `sitio`
 - **Framework Preset:** Other
-- **Build Command:** vacío
+- **Build Command:** sin build (`null` en `sitio/vercel.json`)
 - **Output Directory:** `.`
 - **Production Branch:** `main`
 
